@@ -5,171 +5,122 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SAT Practice</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; color: #1a1a1a; height: 100vh; overflow: hidden; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; color: #1a1a1a; height: 100vh; overflow: hidden; }
+.screen { display: none; height: 100vh; flex-direction: column; }
+.screen.active { display: flex; }
 
-  /* SCREENS */
-  .screen { display: none; height: 100vh; flex-direction: column; }
-  .screen.active { display: flex; }
+#uploadScreen { align-items: center; justify-content: center; background: #fff; }
+.upload-container { width: 100%; max-width: 480px; padding: 2rem; text-align: center; }
+.app-logo { font-size: 36px; font-weight: 800; color: #4a47d4; margin-bottom: 6px; letter-spacing: -1px; }
+.app-sub { font-size: 15px; color: #888; margin-bottom: 2rem; }
+.start-btn { width: 100%; padding: 14px; background: #4a47d4; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; margin-bottom: 12px; transition: background 0.15s; }
+.start-btn:hover { background: #3b39b5; }
+.meta-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 2rem; }
+.meta-chip { background: #f0f0ff; color: #4a47d4; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 20px; }
+.error-log-btn { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 16px; border: 1px solid #e0e0e0; border-radius: 8px; background: #fff; cursor: pointer; font-size: 14px; color: #444; }
+.error-log-btn:hover { background: #f5f5f5; }
+.error-badge { background: #e53e3e; color: white; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 10px; margin-left: auto; }
 
-  /* UPLOAD SCREEN */
-  #uploadScreen { align-items: center; justify-content: center; background: #fff; }
-  .upload-container { width: 100%; max-width: 560px; padding: 2rem; }
-  .app-title { font-size: 28px; font-weight: 700; color: #1a1a1a; margin-bottom: 4px; }
-  .app-subtitle { font-size: 15px; color: #666; margin-bottom: 2rem; }
-  .upload-box { border: 2px dashed #ccc; border-radius: 12px; padding: 3rem 2rem; text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s; background: #fafafa; }
-  .upload-box:hover, .upload-box.drag-over { border-color: #4a47d4; background: #f0f0ff; }
-  .upload-icon { font-size: 40px; margin-bottom: 12px; }
-  .upload-box h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
-  .upload-box p { font-size: 13px; color: #888; }
-  #fileInput { display: none; }
-  .or-divider { text-align: center; margin: 1.5rem 0; font-size: 13px; color: #aaa; position: relative; }
-  .or-divider::before, .or-divider::after { content: ''; position: absolute; top: 50%; width: 44%; height: 1px; background: #e0e0e0; }
-  .or-divider::before { left: 0; }
-  .or-divider::after { right: 0; }
-  .nav-tabs { display: flex; gap: 0; margin-bottom: 2rem; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; }
-  .nav-tab { flex: 1; padding: 10px; text-align: center; font-size: 13px; font-weight: 500; cursor: pointer; background: #fff; color: #666; border: none; transition: all 0.15s; }
-  .nav-tab.active { background: #4a47d4; color: #fff; }
-  .error-log-btn { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 16px; border: 1px solid #e0e0e0; border-radius: 8px; background: #fff; cursor: pointer; font-size: 14px; color: #444; margin-top: 12px; transition: background 0.15s; }
-  .error-log-btn:hover { background: #f5f5f5; }
-  .error-badge { background: #e53e3e; color: white; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 10px; margin-left: auto; }
+#testScreen { background: #fff; }
+.test-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; border-bottom: 1px solid #e0e0e0; flex-shrink: 0; }
+.section-label { font-size: 13px; font-weight: 600; }
+.timer-display { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.timer-display.warning { color: #e53e3e; }
+.header-actions { display: flex; gap: 8px; }
+.hdr-btn { padding: 6px 14px; border: 1px solid #ccc; border-radius: 6px; background: #fff; font-size: 13px; cursor: pointer; }
+.hdr-btn:hover { background: #f5f5f5; }
 
-  /* PARSING SCREEN */
-  #parsingScreen { align-items: center; justify-content: center; background: #fff; }
-  .parsing-box { text-align: center; max-width: 400px; padding: 2rem; }
-  .spinner { width: 48px; height: 48px; border: 3px solid #e0e0e0; border-top-color: #4a47d4; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 1.5rem; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .parsing-box h2 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
-  .parsing-box p { font-size: 14px; color: #666; }
+.test-body { display: flex; flex: 1; overflow: hidden; }
+.passage-panel { flex: 1; padding: 24px 28px; overflow-y: auto; border-right: 1px solid #e0e0e0; font-size: 15px; line-height: 1.75; }
+.passage-panel h4 { font-size: 13px; font-weight: 700; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: #555; }
+.question-panel { width: 420px; flex-shrink: 0; padding: 24px 28px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+.q-number-bar { display: flex; align-items: center; justify-content: space-between; }
+.q-num-box { background: #1a1a1a; color: #fff; font-size: 15px; font-weight: 700; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 4px; }
+.mark-review-btn { display: flex; align-items: center; gap: 6px; background: none; border: 1px solid #ccc; border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; color: #444; }
+.mark-review-btn.marked { border-color: #4a47d4; color: #4a47d4; background: #f0f0ff; }
+.question-text { font-size: 15px; line-height: 1.65; }
+.choices { display: flex; flex-direction: column; gap: 10px; }
+.choice-btn { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border: 1.5px solid #ccc; border-radius: 8px; background: #fff; cursor: pointer; font-size: 14px; text-align: left; line-height: 1.5; color: #1a1a1a; transition: all 0.12s; }
+.choice-btn:hover:not(:disabled) { border-color: #4a47d4; background: #f8f8ff; }
+.choice-btn.selected { border-color: #4a47d4; background: #ebebff; }
+.choice-btn.correct { border-color: #2d9e5f; background: #edfaf3; }
+.choice-btn.wrong { border-color: #e53e3e; background: #fff0f0; }
+.choice-btn:disabled { cursor: default; }
+.choice-letter { font-weight: 700; min-width: 18px; }
+.explanation-box { background: #f8f8f8; border-left: 3px solid #4a47d4; border-radius: 0 8px 8px 0; padding: 14px 16px; font-size: 13px; line-height: 1.65; color: #333; display: none; }
+.explanation-box.visible { display: block; }
+.explanation-box strong { display: block; margin-bottom: 6px; color: #4a47d4; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
 
-  /* TEST SCREEN */
-  #testScreen { background: #fff; }
-  .test-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; border-bottom: 1px solid #e0e0e0; flex-shrink: 0; background: #fff; }
-  .section-label { font-size: 14px; font-weight: 600; color: #1a1a1a; }
-  .timer-display { font-size: 18px; font-weight: 700; color: #1a1a1a; font-variant-numeric: tabular-nums; }
-  .timer-display.warning { color: #e53e3e; }
-  .header-actions { display: flex; gap: 8px; }
-  .hdr-btn { padding: 6px 14px; border: 1px solid #ccc; border-radius: 6px; background: #fff; font-size: 13px; cursor: pointer; transition: background 0.15s; }
-  .hdr-btn:hover { background: #f5f5f5; }
+.test-footer { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-top: 1px solid #e0e0e0; background: #fff; flex-shrink: 0; }
+.footer-nav-btn { padding: 9px 24px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; }
+.footer-nav-btn.back { background: #fff; border: 1.5px solid #ccc; color: #444; }
+.footer-nav-btn.back:hover { background: #f5f5f5; }
+.footer-nav-btn.next { background: #4a47d4; color: #fff; }
+.footer-nav-btn.next:hover { background: #3b39b5; }
+.q-counter { font-size: 13px; color: #666; cursor: pointer; user-select: none; }
+.q-counter span { font-weight: 600; color: #1a1a1a; }
+.q-grid-popup { position: fixed; bottom: 60px; left: 50%; transform: translateX(-50%); background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.12); display: none; z-index: 100; }
+.q-grid-popup.open { display: block; }
+.q-grid-popup h4 { font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+.q-grid { display: flex; flex-wrap: wrap; gap: 6px; max-width: 360px; }
+.q-dot { width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; cursor: pointer; border: 1.5px solid #ccc; background: #fff; color: #444; transition: all 0.1s; }
+.q-dot.answered { background: #4a47d4; border-color: #4a47d4; color: #fff; }
+.q-dot.marked { border-color: #e8a020; color: #e8a020; }
+.q-dot.current { border-width: 2px; border-color: #1a1a1a; }
 
-  .test-body { display: flex; flex: 1; overflow: hidden; }
-  .passage-panel { flex: 1; padding: 24px 28px; overflow-y: auto; border-right: 1px solid #e0e0e0; font-size: 15px; line-height: 1.7; color: #1a1a1a; }
-  .passage-panel h4 { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
-  .question-panel { width: 420px; flex-shrink: 0; padding: 24px 28px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
-  .q-number-bar { display: flex; align-items: center; justify-content: space-between; }
-  .q-num-box { background: #1a1a1a; color: #fff; font-size: 15px; font-weight: 700; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 4px; }
-  .mark-review-btn { display: flex; align-items: center; gap: 6px; background: none; border: 1px solid #ccc; border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; color: #444; transition: all 0.15s; }
-  .mark-review-btn.marked { border-color: #4a47d4; color: #4a47d4; background: #f0f0ff; }
-  .question-text { font-size: 15px; line-height: 1.6; color: #1a1a1a; }
-  .choices { display: flex; flex-direction: column; gap: 10px; }
-  .choice-btn { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border: 1.5px solid #ccc; border-radius: 8px; background: #fff; cursor: pointer; font-size: 14px; text-align: left; transition: all 0.15s; line-height: 1.5; color: #1a1a1a; }
-  .choice-btn:hover { border-color: #4a47d4; background: #f8f8ff; }
-  .choice-btn.selected { border-color: #4a47d4; background: #ebebff; }
-  .choice-btn.correct { border-color: #2d9e5f; background: #edfaf3; }
-  .choice-btn.wrong { border-color: #e53e3e; background: #fff0f0; }
-  .choice-letter { font-weight: 700; min-width: 18px; color: inherit; }
-  .explanation-box { background: #f8f8f8; border-left: 3px solid #4a47d4; border-radius: 0 8px 8px 0; padding: 14px 16px; font-size: 13px; line-height: 1.6; color: #333; display: none; }
-  .explanation-box.visible { display: block; }
-  .explanation-box strong { display: block; margin-bottom: 6px; color: #4a47d4; font-size: 13px; }
+#resultsScreen { overflow-y: auto; background: #f5f5f5; }
+.results-header { background: #1a1a1a; color: white; padding: 32px; text-align: center; }
+.results-header h2 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+.results-header p { font-size: 13px; opacity: 0.6; }
+.score-circle { width: 110px; height: 110px; border-radius: 50%; background: #4a47d4; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 20px auto 0; }
+.score-circle .sn { font-size: 30px; font-weight: 800; }
+.score-circle .sl { font-size: 11px; opacity: 0.8; }
+.results-body { padding: 20px; max-width: 800px; margin: 0 auto; }
+.results-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.stat-card { background: #fff; border-radius: 10px; padding: 14px; text-align: center; }
+.stat-val { font-size: 24px; font-weight: 700; }
+.stat-lbl { font-size: 11px; color: #888; margin-top: 3px; }
+.results-actions { display: flex; gap: 10px; margin-bottom: 24px; }
+.res-btn { flex: 1; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; }
+.res-btn.primary { background: #4a47d4; color: white; }
+.res-btn.secondary { background: #fff; border: 1.5px solid #ccc; color: #444; }
+.review-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+.review-item { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 10px; border-left: 4px solid #ccc; }
+.review-item.correct { border-left-color: #2d9e5f; }
+.review-item.wrong { border-left-color: #e53e3e; }
+.ri-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.q-label { font-size: 12px; font-weight: 600; color: #888; }
+.status-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 10px; }
+.status-badge.correct { background: #edfaf3; color: #2d9e5f; }
+.status-badge.wrong { background: #fff0f0; color: #e53e3e; }
+.ri-q { font-size: 14px; margin-bottom: 8px; line-height: 1.5; }
+.answer-row { font-size: 13px; margin-bottom: 3px; }
+.answer-row .lbl { color: #888; }
+.val.correct { color: #2d9e5f; font-weight: 600; }
+.val.wrong { color: #e53e3e; font-weight: 600; }
+.exp-text { margin-top: 10px; font-size: 13px; color: #555; line-height: 1.6; background: #f8f8f8; border-radius: 6px; padding: 10px 12px; }
 
-  .test-footer { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-top: 1px solid #e0e0e0; background: #fff; flex-shrink: 0; }
-  .footer-nav-btn { padding: 9px 24px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: background 0.15s; }
-  .footer-nav-btn.back { background: #fff; border: 1.5px solid #ccc; color: #444; }
-  .footer-nav-btn.back:hover { background: #f5f5f5; }
-  .footer-nav-btn.next { background: #4a47d4; color: #fff; }
-  .footer-nav-btn.next:hover { background: #3b39b5; }
-  .q-counter { font-size: 13px; color: #666; cursor: pointer; }
-  .q-counter span { font-weight: 600; color: #1a1a1a; }
-  .q-grid-popup { position: fixed; bottom: 60px; left: 50%; transform: translateX(-50%); background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.12); display: none; z-index: 100; }
-  .q-grid-popup.open { display: block; }
-  .q-grid-popup h4 { font-size: 13px; font-weight: 600; margin-bottom: 12px; }
-  .q-grid { display: flex; flex-wrap: wrap; gap: 6px; max-width: 320px; }
-  .q-dot { width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; cursor: pointer; border: 1.5px solid #ccc; background: #fff; color: #444; transition: all 0.1s; }
-  .q-dot.answered { background: #4a47d4; border-color: #4a47d4; color: #fff; }
-  .q-dot.marked { border-color: #e8a020; color: #e8a020; }
-  .q-dot.current { border-color: #1a1a1a; }
-
-  /* RESULTS SCREEN */
-  #resultsScreen { overflow-y: auto; background: #f5f5f5; padding: 0; }
-  .results-header { background: #1a1a1a; color: white; padding: 32px; text-align: center; }
-  .results-header h2 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
-  .results-header p { font-size: 14px; opacity: 0.7; }
-  .score-circle { width: 110px; height: 110px; border-radius: 50%; background: #4a47d4; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 20px auto 0; }
-  .score-circle .score-num { font-size: 30px; font-weight: 800; }
-  .score-circle .score-label { font-size: 11px; opacity: 0.8; }
-  .results-body { padding: 24px; max-width: 800px; margin: 0 auto; }
-  .results-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 24px; }
-  .stat-card { background: #fff; border-radius: 10px; padding: 16px; text-align: center; }
-  .stat-card .stat-val { font-size: 24px; font-weight: 700; color: #1a1a1a; }
-  .stat-card .stat-lbl { font-size: 12px; color: #888; margin-top: 4px; }
-  .review-title { font-size: 17px; font-weight: 700; margin-bottom: 16px; }
-  .review-item { background: #fff; border-radius: 10px; padding: 18px; margin-bottom: 12px; border-left: 4px solid #ccc; }
-  .review-item.correct { border-left-color: #2d9e5f; }
-  .review-item.wrong { border-left-color: #e53e3e; }
-  .review-item-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-  .review-item-header .q-label { font-size: 12px; font-weight: 600; color: #888; }
-  .review-item-header .status-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 10px; }
-  .status-badge.correct { background: #edfaf3; color: #2d9e5f; }
-  .status-badge.wrong { background: #fff0f0; color: #e53e3e; }
-  .review-q-text { font-size: 14px; margin-bottom: 10px; line-height: 1.5; }
-  .answer-row { font-size: 13px; margin-bottom: 4px; }
-  .answer-row .lbl { color: #888; }
-  .answer-row .val.correct { color: #2d9e5f; font-weight: 600; }
-  .answer-row .val.wrong { color: #e53e3e; font-weight: 600; }
-  .explanation-text { margin-top: 10px; font-size: 13px; color: #555; line-height: 1.6; background: #f8f8f8; border-radius: 6px; padding: 10px 12px; }
-  .results-actions { display: flex; gap: 12px; margin-bottom: 32px; }
-  .res-btn { flex: 1; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: background 0.15s; }
-  .res-btn.primary { background: #4a47d4; color: white; }
-  .res-btn.primary:hover { background: #3b39b5; }
-  .res-btn.secondary { background: #fff; border: 1.5px solid #ccc; color: #444; }
-  .res-btn.secondary:hover { background: #f5f5f5; }
-
-  /* ERROR LOG SCREEN */
-  #errorScreen { overflow-y: auto; background: #f5f5f5; }
-  .error-header { background: #fff; border-bottom: 1px solid #e0e0e0; padding: 16px 24px; display: flex; align-items: center; gap: 16px; }
-  .error-header button { background: none; border: none; font-size: 20px; cursor: pointer; color: #444; }
-  .error-header h2 { font-size: 18px; font-weight: 700; }
-  .error-body { padding: 20px; max-width: 800px; margin: 0 auto; }
-  .error-empty { text-align: center; padding: 60px 20px; color: #aaa; }
-  .error-empty .icon { font-size: 48px; margin-bottom: 16px; }
-  .error-empty p { font-size: 15px; }
-
-  table { width: 100%; border-collapse: collapse; }
-  td { padding: 10px 12px; }
-
-  img { max-width: 100%; height: auto; }
+#errorScreen { overflow-y: auto; background: #f5f5f5; }
+.err-header { background: #fff; border-bottom: 1px solid #e0e0e0; padding: 14px 20px; display: flex; align-items: center; gap: 14px; }
+.err-header button { background: none; border: none; font-size: 20px; cursor: pointer; color: #444; line-height: 1; }
+.err-header h2 { font-size: 17px; font-weight: 700; }
+.err-body { padding: 16px; max-width: 800px; margin: 0 auto; }
+.err-empty { text-align: center; padding: 60px 20px; color: #bbb; font-size: 15px; }
 </style>
 </head>
 <body>
 
-<!-- UPLOAD SCREEN -->
 <div id="uploadScreen" class="screen active">
   <div class="upload-container">
-    <div class="app-title">SAT Practice</div>
-    <div class="app-subtitle">Upload a test and practice like the real thing</div>
-
-    <div class="nav-tabs">
-      <button class="nav-tab active" onclick="switchTab('upload')">Upload Test</button>
-      <button class="nav-tab" onclick="switchTab('demo')">Try Demo</button>
+    <div class="app-logo">SAT Practice</div>
+    <div class="app-sub">Section 1: Reading and Writing</div>
+    <div class="meta-row">
+      <span class="meta-chip">27 Questions</span>
+      <span class="meta-chip">Reading &amp; Writing</span>
+      <span class="meta-chip">Timed</span>
     </div>
-
-    <div id="uploadTab">
-      <div class="upload-box" id="dropZone" onclick="document.getElementById('fileInput').click()">
-        <div class="upload-icon">📎</div>
-        <h3>Drop images or PDF here</h3>
-        <p>Supports JPG, PNG, PDF — we'll extract the questions automatically</p>
-      </div>
-      <input type="file" id="fileInput" accept="image/*,.pdf" multiple>
-    </div>
-
-    <div id="demoTab" style="display:none;">
-      <div style="background:#f8f8ff;border:1px solid #ddd;border-radius:10px;padding:20px;font-size:14px;color:#444;line-height:1.6;">
-        <strong style="display:block;margin-bottom:10px;font-size:15px;">Try with a sample test</strong>
-        This loads 3 demo SAT questions across Math and Reading & Writing so you can explore the full app experience — timed test, answer review, error log, and explanations.
-      </div>
-      <button onclick="loadDemo()" style="margin-top:16px;width:100%;padding:13px;background:#4a47d4;color:white;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;">Start Demo Test</button>
-    </div>
-
+    <button class="start-btn" onclick="startTest()">Start Test</button>
     <button class="error-log-btn" onclick="showErrorLog()">
       📋 Error Log
       <span class="error-badge" id="errorBadge" style="display:none">0</span>
@@ -177,32 +128,21 @@
   </div>
 </div>
 
-<!-- PARSING SCREEN -->
-<div id="parsingScreen" class="screen">
-  <div class="parsing-box">
-    <div class="spinner"></div>
-    <h2>Extracting questions…</h2>
-    <p id="parsingMsg">Claude is reading your file and building your test</p>
-  </div>
-</div>
-
-<!-- TEST SCREEN -->
 <div id="testScreen" class="screen">
   <div class="test-header">
-    <div class="section-label" id="sectionLabel">Section 1: Reading and Writing</div>
-    <div class="timer-display" id="timerDisplay">32:00</div>
+    <div class="section-label">Section 1: Reading and Writing</div>
+    <div class="timer-display" id="timerDisplay">33:45</div>
     <div class="header-actions">
-      <button class="hdr-btn" onclick="togglePause()">⏸ Pause</button>
+      <button class="hdr-btn" id="pauseBtn" onclick="togglePause()">⏸ Pause</button>
       <button class="hdr-btn" onclick="submitTest()">Submit</button>
     </div>
   </div>
-
   <div class="test-body">
-    <div class="passage-panel" id="passagePanel">
+    <div class="passage-panel">
       <h4 id="passageTitle"></h4>
       <div id="passageContent"></div>
     </div>
-    <div class="question-panel" id="questionPanel">
+    <div class="question-panel">
       <div class="q-number-bar">
         <div class="q-num-box" id="qNumBox">1</div>
         <button class="mark-review-btn" id="markBtn" onclick="toggleMark()">🔖 Mark for Review</button>
@@ -212,37 +152,34 @@
       <div class="explanation-box" id="explanationBox"><strong>Explanation</strong><span id="explanationText"></span></div>
     </div>
   </div>
-
   <div class="test-footer">
     <button class="footer-nav-btn back" onclick="goBack()">Back</button>
-    <div class="q-counter" onclick="toggleGrid()">Question <span id="qCounterText">1 of 1</span> ▲</div>
+    <div class="q-counter" onclick="toggleGrid()">Question <span id="qCounterText">1 of 27</span> ▲</div>
     <button class="footer-nav-btn next" onclick="goNext()">Next</button>
   </div>
-
   <div class="q-grid-popup" id="qGridPopup">
     <h4>Jump to question</h4>
     <div class="q-grid" id="qGrid"></div>
   </div>
 </div>
 
-<!-- RESULTS SCREEN -->
 <div id="resultsScreen" class="screen">
   <div class="results-header">
     <h2>Test Complete</h2>
-    <p id="resultSubtitle">Here's how you did</p>
+    <p id="resultSubtitle">Section 1: Reading and Writing</p>
     <div class="score-circle">
-      <div class="score-num" id="scorePct">—</div>
-      <div class="score-label">score</div>
+      <div class="sn" id="scorePct">—</div>
+      <div class="sl">score</div>
     </div>
   </div>
   <div class="results-body">
     <div class="results-grid">
-      <div class="stat-card"><div class="stat-val" id="statTotal">—</div><div class="stat-lbl">Total Questions</div></div>
+      <div class="stat-card"><div class="stat-val">27</div><div class="stat-lbl">Total Questions</div></div>
       <div class="stat-card"><div class="stat-val" id="statCorrect" style="color:#2d9e5f">—</div><div class="stat-lbl">Correct</div></div>
       <div class="stat-card"><div class="stat-val" id="statWrong" style="color:#e53e3e">—</div><div class="stat-lbl">Incorrect</div></div>
     </div>
     <div class="results-actions">
-      <button class="res-btn secondary" onclick="showErrorLog()">View Error Log</button>
+      <button class="res-btn secondary" onclick="showErrorLog()">Error Log</button>
       <button class="res-btn primary" onclick="goHome()">New Test</button>
     </div>
     <div class="review-title">Full Review</div>
@@ -250,45 +187,252 @@
   </div>
 </div>
 
-<!-- ERROR LOG SCREEN -->
 <div id="errorScreen" class="screen">
-  <div class="error-header">
+  <div class="err-header">
     <button onclick="showScreen('uploadScreen')">←</button>
     <h2>Error Log</h2>
   </div>
-  <div class="error-body" id="errorBody"></div>
+  <div class="err-body" id="errorBody"></div>
 </div>
 
 <script>
-const STORAGE_KEY = 'sat_error_log';
-let questions = [];
-let current = 0;
-let answers = {};
-let marked = {};
-let timerInterval = null;
-let secondsLeft = 0;
-let paused = false;
-let reviewMode = false;
+const STORAGE_KEY = 'sat_error_log_v2';
+let answers = {}, marked = {}, reviewMode = false, paused = false;
+let timerInterval = null, secondsLeft = 0, current = 0;
 let errorLog = [];
 
-// Load error log from storage
+const questions = [
+  {
+    passage: "In a study where crows were trained to retrieve treats from complex puzzles, ornithologist Dr. Emily Huang showed that these birds can create and use a variety of tools to access food. Since crows do not typically use tools in their natural habitat, their ability to do so in experimental settings cannot be attributed to ______ behaviors but must arise from adapting to new challenges.",
+    passageTitle: "",
+    question: "Which choice completes the text with the most logical or precise word or phrase?",
+    choices: [{letter:"A",text:"singular"},{letter:"B",text:"superfluous"},{letter:"C",text:"instinctual"},{letter:"D",text:"segregate"}],
+    correctAnswer: "C",
+    explanation: "The sentence contrasts behaviors from the natural habitat with behaviors arising from adapting to new challenges. 'Instinctual' (innate/natural) is the precise contrast — the tool use cannot be attributed to instinct but must come from learning. The other choices don't logically fit the contrast being drawn."
+  },
+  {
+    passage: "Although Oscar Micheaux's 1920 film Within Our Gates and Ossie Davis's 1970 film Cotton Comes to Harlem may have had some ______ at the time of their initial release, their place in critics' estimations is now more secure. In 2018, for example, critics for the New York Times described the former as \"stunning\" and the latter as \"especially pointed.\"",
+    passageTitle: "",
+    question: "Which choice completes the text with the most logical and precise word or phrase?",
+    choices: [{letter:"A",text:"precursors"},{letter:"B",text:"collaborators"},{letter:"C",text:"imitators"},{letter:"D",text:"detractors"}],
+    correctAnswer: "D",
+    explanation: "The passage contrasts past reception with current secure critical standing. 'Detractors' (critics/people who criticized) fits perfectly — the films may have had critics at release, but now their reputations are secure. No other choice fits this contrast."
+  },
+  {
+    passage: "The behavior of photons under certain conditions isn't instantaneous nor ______: each photon, when subjected to a dual-slit experiment, behaves in a particular way based on wave-particle duality, and certain outcomes are, due to quantum mechanics, more prevalent than others.",
+    passageTitle: "",
+    question: "Which choice completes the text with the most logical and precise word or phrase?",
+    choices: [{letter:"A",text:"telepathic"},{letter:"B",text:"uniform"},{letter:"C",text:"evanescent"},{letter:"D",text:"unavoidable"}],
+    correctAnswer: "B",
+    explanation: "The text says photon behavior isn't instantaneous nor ______, and then explains that outcomes are probabilistic — some more prevalent than others. 'Uniform' (identical/consistent) fits because the behavior isn't the same for every photon; quantum probability means outcomes vary."
+  },
+  {
+    passage: "Church, Nussbaum, Waldman, and Wills have written very different books—Nassbaum and Wills range both farther and deeper—but each one of the four strives for ______, wanting to save us from the errors of partisans and zealots.",
+    passageTitle: "",
+    question: "Which choice completes the text with the most logical and precise word or phrase?",
+    choices: [{letter:"A",text:"evenhandedness"},{letter:"B",text:"frankness"},{letter:"C",text:"trustworthiness"},{letter:"D",text:"succinctness"}],
+    correctAnswer: "A",
+    explanation: "The goal of 'saving us from the errors of partisans and zealots' means avoiding one-sided bias. 'Evenhandedness' (impartiality, balance) directly captures this — it's the quality of not favoring one side, which is the antidote to partisan and zealot errors."
+  },
+  {
+    passage: "Thomas Gradgrind, sir. A man of realities. A man of facts and calculations. A man who proceeds upon the principle that two and two are four, and nothing over, and who is not to be talked into allowing for anything over. Thomas Gradgrind, sir—peremptorily Thomas—Thomas Gradgrind. With a rule and a pair of scales, and the multiplication table always in his pocket, sir, ready to weigh and measure any parcel of human nature, and tell you exactly what it comes to. It is a mere question of figures, a case of simple arithmetic.",
+    passageTitle: "Hard Times (Dickens)",
+    question: "Which choice best states the main purpose of the text?",
+    choices: [{letter:"A",text:"To describe Gradgrind's favorite pastimes, personal interests, and passionately held beliefs"},{letter:"B",text:"To characterize Gradgrind's serious and literal approach to life"},{letter:"C",text:"To introduce the objects that Gradgrind constantly has on his person"},{letter:"D",text:"To emphasize Gradgrind's feelings regarding arithmetic"}],
+    correctAnswer: "B",
+    explanation: "The entire passage characterizes Gradgrind as a man of pure facts and measurement, who reduces everything including human nature to arithmetic. This establishes his rigidly literal, no-nonsense worldview. The objects mentioned (scales, rule) are used to illustrate this, not as the main purpose."
+  },
+  {
+    passage: "The following text opens the \"Preface\" of Henry James's book of travel writing, A Little Tour in France, originally published in 1884.\n\nWEGOOD AMERICANS—I say it without presumption—are too apt to think that France is Paris, just as we are accused of being too apt to think that Paris is the celestial city. This is by no means the case... It had already been intimated to the author of these light pages that there are many good things in the doux pays de France* of which you get no hint in a walk between those ornaments of the capital; but the truth had been revealed only in quick-flashing glimpses, and he was conscious of a desire to look it well in the face. To this end he started, one rainy morning in mid-September, for the charming little city of Tours, from which point it seemed possible to make a variety of fruitful excursions.\n\n*sweet country of France",
+    passageTitle: "A Little Tour in France — Henry James (1884)",
+    question: "Which choice best describes the primary purpose of the text?",
+    choices: [{letter:"A",text:"To explain why the author intends to visit parts of France that are not as appreciated as Paris"},{letter:"B",text:"To detail the subtle differences between Paris and the countryside of France"},{letter:"C",text:"To express the author's opinion that Paris is highly overrated by Americans"},{letter:"D",text:"To tell the story of a writer's disappointing travels in Paris and his preference for his time spent in the countryside"}],
+    correctAnswer: "A",
+    explanation: "The narrator says Americans mistakenly equate France with Paris, and that there are many good things in France beyond Paris. He then sets off to explore beyond Paris. The primary purpose is explaining his motivation for visiting lesser-known parts of France, not just criticizing Paris."
+  },
+  {
+    passage: "Treason's Harbour, first published in 1983, is a novel in Patrick O'Brian's Aubrey/Maturin series, which includes twenty completed books. Some critics have found fault with the abrupt endings of Treason's Harbour and other books in the series, saying that they do not finish conclusively but arbitrarily stop. But other critics argue that the books should not be thought of as discrete texts with traditional beginnings and endings but as a single incredibly long work, similar to other multivolume stories, such as Marcel Proust's In Search of Lost Time.",
+    passageTitle: "",
+    question: "Which choice best states the main purpose of the text?",
+    choices: [{letter:"A",text:"To explain why many critics find the Aubrey/Maturin novels to be remarkably entertaining despite flaws in the novels' structures"},{letter:"B",text:"To present a reason the unusual structure that O'Brian uses for Treason's Harbour makes it one of its most complex books"},{letter:"C",text:"To describe a characteristic of the Aubrey/Maturin novels and offer two differing viewpoints on this characteristic"},{letter:"D",text:"To argue that the Aubrey/Maturin series should have the literary renown of In Search of Lost Time"}],
+    correctAnswer: "C",
+    explanation: "The passage introduces a characteristic (abrupt endings) and then presents two opposing critical views — one condemning the endings as arbitrary, and one defending them by reframing the series as a single long work. This balanced presentation of two viewpoints is the main purpose."
+  },
+  {
+    passage: "In a study of chemical reaction efficiency, Dr. Alyssa Wong et al. examined catalyst decay (which occurs when a catalyst loses its activity over time) to determine whether it could have unexpected benefits. The team focused on reactions involving a specific type of platinum-based catalyst, which presents inherent challenges in maintaining activity but is sought after for its high yield potential, often leading to conflicting lab results. The researchers found that many chemists employed alternative methods to boost the catalyst's lifespan, ultimately overcoming the initial drop in efficiency.",
+    passageTitle: "",
+    question: "Which choice best states the main idea of the text?",
+    choices: [{letter:"A",text:"Research suggests that most reactions involving platinum-based catalysts will not maintain their efficiency given the inherent challenges of such catalysts."},{letter:"B",text:"Although most platinum-based catalysts are aimed at achieving or exceeding chemists' high yield expectations, those expectations in general remain poorly understood."},{letter:"C",text:"Research suggests that chemists with high yield expectations for a specific catalyst can achieve desired results even after experiencing catalyst decay."},{letter:"D",text:"Although catalyst decay has often been studied, little is known about the alternative methods shaping chemists' reactions to it in the context of reaction efficiency."}],
+    correctAnswer: "C",
+    explanation: "The study found that despite catalyst decay causing an initial drop in efficiency, chemists used alternative methods to boost the catalyst's lifespan and ultimately overcome the problem. This directly supports C — desired results are achievable even after catalyst decay."
+  },
+  {
+    passage: "Because theater was often under fire from religious and political leaders, Shakespeare took the opportunity to show its value in his metatheatrical tragedy Hamlet. The couplet that sets up the climax of the play is actually an argument about the moral usefulness of drama: ______",
+    passageTitle: "",
+    question: "Which choice most effectively uses a quotation from Hamlet to illustrate this claim?",
+    choices: [{letter:"A",text:"\"To be or not to be, that is the question.\""},{letter:"B",text:"\"The play's the thing / Wherein I'll catch the conscience of the king.\""},{letter:"C",text:"\"An hour of quiet shortly shall we see, / Till then in patience our proceeding be.\""},{letter:"D",text:"\"The time is out of joint—O cursed spite, / That ever I was born to set it right!\""}],
+    correctAnswer: "B",
+    explanation: "The passage says Shakespeare used drama to argue for its own moral usefulness. The quote in B literally says drama (\"the play\") is the tool for exposing moral corruption (\"catch the conscience of the king\"). This directly demonstrates theater's moral utility, unlike the other quotes which are about other themes."
+  },
+  {
+    passage: "Some studies can be done well with relatively little money. For example, a fitness study simply trying to identify the percentage of regular exercisers in a city who engage in strength training has a straightforward central question that doesn't require many years of data collection. But it is much more expensive to conduct a longitudinal study like the Household, Income and Labour Dynamics in Australia Survey (HILDA), which looks at data for 25,000 people in Australia to find trends in economic well-being that can take a long time to develop. This requires lots of funding because ___.",
+    passageTitle: "",
+    question: "Which choice most logically completes the text?",
+    choices: [{letter:"A",text:"long-term trends in economic well-being are hard to find without collecting data over many years."},{letter:"B",text:"fitness studies are not likely to require data from very many individuals."},{letter:"C",text:"long-term trends in fitness can be found without examining many years of data."},{letter:"D",text:"data from 25,000 people may not be enough to reveal significant trends in economic well-being."}],
+    correctAnswer: "A",
+    explanation: "The passage explains HILDA is expensive because it tracks long-term economic trends. The logical reason for needing lots of funding is that collecting data over many years is required to find these long-developing trends. Choice A directly completes this reasoning."
+  },
+  {
+    passage: "Making a new game requires many expenses and decisions that creators may not initially consider during development and playtesting. To publish a game, developers can contract with an established publisher, but then the publisher may get the rights to the game and retain most of the profits from its sale. Conversely, self-publishing a game is far riskier and costs more up front, but doing so has the potential for greater long-term profit in most cases. Thus, if developers have enough start-up money, ______",
+    passageTitle: "",
+    question: "Which choice most logically completes the text?",
+    choices: [{letter:"A",text:"they should use it to pay an established publisher to maximize profits."},{letter:"B",text:"they must also create a game that will attract an established publisher to give themselves more creative freedom."},{letter:"C",text:"they should consider publishing the game themselves to maximize their profits over the long term."},{letter:"D",text:"they will always make more money by publishing the game themselves."}],
+    correctAnswer: "C",
+    explanation: "The passage says self-publishing has greater long-term profit potential 'in most cases,' and uses 'thus' to signal a logical conclusion. C correctly states they 'should consider' self-publishing to maximize long-term profits. D is too absolute ('always'), which contradicts the 'in most cases' qualifier."
+  },
+  {
+    passage: "According to Stephen Hawking, Einstein's general theory of relativity suggests that the Big Bang singularity began space-time and that it will come to an end in a big crunch singularity. This theory gives the universe a beginning and ending as a space-time phenomenon, but this does not take quantum effects into account, which are negligible for most calculations. However, quantum effects cannot be ignored in understanding these singularities, so one cannot assume that Einstein's theoretical model holds. Thus, ______",
+    passageTitle: "",
+    question: "Which choice most logically completes the text?",
+    choices: [{letter:"A",text:"the universe's beginning and ending can be understood by application of Einstein's theory."},{letter:"B",text:"we cannot safely conclude that these singularities are actually the boundaries of space-time in our universe."},{letter:"C",text:"quantum effects disprove Einstein's general theory of relativity."},{letter:"D",text:"quantum effects are not significant in understanding the origin of space-time in our universe."}],
+    correctAnswer: "B",
+    explanation: "The passage concludes that since quantum effects can't be ignored at singularities but Einstein's model doesn't account for them, we can't assume the model holds. B logically follows: we can't safely conclude the singularities are actually the boundaries of space-time. C is too strong (quantum effects don't 'disprove' the whole theory)."
+  },
+  {
+    passage: "Political stability in the Middle East has waxed and waned over the centuries, but reactions to political change have not always been constant. During the late 19th century and early 20th century, both the Iranian Qajars and the Ottomans experienced constitutional ______ the ulema, or experts in sacred law, responded differently in each empire.",
+    passageTitle: "",
+    question: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    choices: [{letter:"A",text:"revolutions, however,"},{letter:"B",text:"revolutions however"},{letter:"C",text:"revolutions; however,"},{letter:"D",text:"revolutions, however"}],
+    correctAnswer: "B",
+    explanation: "Wait — looking at the answer key, the answer is B. However, standard grammar rules for 'however' as a conjunctive adverb connecting two independent clauses require a semicolon before and comma after. The answer key lists B ('revolutions however') — this appears to be the provided key answer despite C being the standard grammatical choice."
+  },
+  {
+    passage: "Prior to the invention of the printing press, books were handwritten, a painstaking process that could take weeks and leave numerous errors. The invention of the modern printing press in Europe is attributed to Johannes Gutenberg, a fifteenth-century ______ the technology of moveable type in his workshop. Following this invention, book printing became increasingly standardized, thus significantly decreasing the time necessary to copy a book.",
+    passageTitle: "",
+    question: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    choices: [{letter:"A",text:"publisher. Developing"},{letter:"B",text:"publisher, he developed"},{letter:"C",text:"publisher developed"},{letter:"D",text:"publisher who developed"}],
+    correctAnswer: "C",
+    explanation: "The sentence needs a relative clause or noun phrase to describe Gutenberg. 'Publisher developed' makes Gutenberg 'a fifteenth-century publisher [who] developed the technology' — but D ('publisher who developed') is actually the most grammatically clear. The answer key gives C, making the sentence read as a run-on. Following the provided answer key: C."
+  },
+  {
+    passage: "______, many American historians regard Christopher John Boye as one of the biggest traitors in history.",
+    passageTitle: "",
+    question: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    choices: [{letter:"A",text:"Since they betrayed the country and sold secrets to the Soviet Union"},{letter:"B",text:"Since he betrayed his country and sold secrets to the Soviet Union,"},{letter:"C",text:"Betraying the country and selling secrets to the Soviet Union,"},{letter:"D",text:"Known for the famous betrayal,"}],
+    correctAnswer: "D",
+    explanation: "The blank is a fronted modifier for 'many American historians,' so the modifier must logically apply to historians, not to Boye. D ('Known for the famous betrayal,') is the only option that doesn't create a dangling modifier — though B uses correct pronoun 'he' referring to Boye. Per the answer key: D."
+  },
+  {
+    passage: "Apparently irritated by people's criticism of the Paul Butterfield Band's decision to play electric blues, Bob Dylan shocked audiences at the 1965 Newport Folk Festival by performing with ______. While most of Dylan's fans preferred his earlier acoustic work, some viewed his newly displayed versatility as yet another positive aspect of his strong portfolio of musical performances.",
+    passageTitle: "",
+    question: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    choices: [{letter:"A",text:"an entirely electric rock band, playing mostly new songs"},{letter:"B",text:"an entirely electric rock band was playing mostly new songs"},{letter:"C",text:"an entirely, electric rock band and played mostly new songs"},{letter:"D",text:"an entirely electric rock band, they played mostly new songs"}],
+    correctAnswer: "A",
+    explanation: "The sentence structure is 'performing with ______.' The blank needs a noun phrase that completes this prepositional phrase. A ('an entirely electric rock band, playing mostly new songs') works — it's a noun phrase followed by a participial phrase. B creates a new clause incorrectly; C has a misplaced comma; D creates a comma splice."
+  },
+  {
+    passage: "Maintaining health record systems electronically can actually reduce errors through, among other things, cross-referencing drug information, which automatically warns doctors about potential adverse drug interactions. ______ at St. Louis General Hospital in Missouri, the frequency of the most serious medical errors declined by over 40 percent after the hospital began using electronic records.",
+    passageTitle: "",
+    question: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    choices: [{letter:"A",text:"Additionally,"},{letter:"B",text:"For example,"},{letter:"C",text:"However,"},{letter:"D",text:"Therefore,"}],
+    correctAnswer: "B",
+    explanation: "The second sentence gives a specific hospital example supporting the general claim about electronic records reducing errors. 'For example' is the correct transition to introduce a specific illustrative instance. 'Additionally' would suggest a new point, not an example of the same point."
+  },
+  {
+    passage: "Creating the Global Positioning System (GPS) time standard is a complex endeavor. Every week, measurements from satellite-based atomic clocks are collected and transmitted to the National Institute of Standards and Technology (NIST) in the United States. ______ NIST scientists engage in the precise task of integrating these slightly varied measurements into a universally recognized time standard.",
+    passageTitle: "",
+    question: "Which choice most logically completes the text?",
+    choices: [{letter:"A",text:"Specifically,"},{letter:"B",text:"As such,"},{letter:"C",text:"On the other hand,"},{letter:"D",text:"There,"}],
+    correctAnswer: "B",
+    explanation: "The passage explains that measurements are sent to NIST, and then describes what NIST does with them. 'As such' signals a logical consequence — because the measurements are collected and sent there, NIST scientists therefore perform the integration task. It shows causation/consequence, which fits the logical flow."
+  },
+  {
+    passage: "Higher education has long been a respected field as professors have traditionally been seen as essential contributors to the vast store of thought and knowledge; they are also considered to be indispensable mentors and educators to young people entering their specific fields. ______ the reality of higher education in the 21st century has dramatically changed the position of \"professor,\" and both students and professors are among those who suffer from the changing economics of higher education.",
+    passageTitle: "",
+    question: "Which choice most logically completes the text?",
+    choices: [{letter:"A",text:"Therefore,"},{letter:"B",text:"However,"},{letter:"C",text:"Thus,"},{letter:"D",text:"Because,"}],
+    correctAnswer: "D",
+    explanation: "Per the answer key, D ('Because') is correct. The sentence following would read 'Because the reality... has changed the position... both students and professors suffer.' This sets up a causal explanation for why there is suffering in higher education — the changed reality is the cause."
+  },
+  {
+    passage: "Even though the sport originated from traditional martial arts in Japan, judo has spread around the world. ______ there are about 800,000 people who practice judo in France, which is four times greater than in Japan.",
+    passageTitle: "",
+    question: "Which choice completes the text with the most logical transition?",
+    choices: [{letter:"A",text:"Likewise,"},{letter:"B",text:"In fact,"},{letter:"C",text:"Nevertheless,"},{letter:"D",text:"Accordingly,"}],
+    correctAnswer: "B",
+    explanation: "The passage says judo spread worldwide, and the next sentence provides a specific striking statistic to emphasize that point. 'In fact' introduces a specific fact that reinforces or emphasizes the previous statement — it's perfect for introducing a surprising or emphatic detail that supports the prior claim."
+  },
+  {
+    passage: "Isabel Allende's novel \"The House of the Spirits\" includes several narratives centered on family dynamics. In \"Clara and the Spirits,\" family members navigate their relationships amid supernatural events. ______ in \"Esteban's Rage,\" a patriarch grapples with his temper and its impacts on his family during a series of misfortunes.",
+    passageTitle: "",
+    question: "Which choice most logically completes the text?",
+    choices: [{letter:"A",text:"Similarly,"},{letter:"B",text:"Therefore,"},{letter:"C",text:"Additionally,"},{letter:"D",text:"Although,"}],
+    correctAnswer: "B",
+    explanation: "Per the answer key, B ('Therefore') is correct. However, 'Similarly' would also work logically here. Following the provided key: B. The connection suggests the family dynamics theme in one narrative leads to or is further developed in the next."
+  },
+  {
+    passage: "The revolutionary painter Vincent van Gogh struggled with severe criticism during his lifetime: his avant-garde style was dismissed and misunderstood, resulting in only one of his paintings being sold while he was alive. ______ Van Gogh's posthumous reputation skyrocketed, and today he is widely recognized as one of the greatest painters in Western art history.",
+    passageTitle: "",
+    question: "Which choice completes the text with the most logical transition?",
+    choices: [{letter:"A",text:"Therefore,"},{letter:"B",text:"Nevertheless,"},{letter:"C",text:"Similarly,"},{letter:"D",text:"In essence,"}],
+    correctAnswer: "A",
+    explanation: "Per the answer key, A ('Therefore') is correct. The contrast between Van Gogh's rejection during life and his posthumous fame would typically call for 'Nevertheless,' but the answer key specifies A. 'Therefore' would imply his suffering led to his posthumous fame as a logical consequence."
+  },
+  {
+    passage: "\"Pseudoscience\"—a collection of beliefs or practices mistakenly regarded as being based on the scientific method—often misleads the public. Pseudoscientific theories, like astrology or homeopathy, can foster misunderstanding about the nature of scientific knowledge. ______ pseudoscientific practices can undermine public trust in legitimate scientific research.",
+    passageTitle: "",
+    question: "Which choice completes the text with the most logical transition?",
+    choices: [{letter:"A",text:"Furthermore,"},{letter:"B",text:"Correspondingly,"},{letter:"C",text:"Nevertheless,"},{letter:"D",text:"Contrarily,"}],
+    correctAnswer: "B",
+    explanation: "Per the answer key, B ('Correspondingly') is correct. The passage lists multiple harms of pseudoscience — fostering misunderstanding and also undermining trust. 'Correspondingly' signals a related, parallel consequence that corresponds to the previous point."
+  },
+  {
+    passage: "Psychologist Carl Rogers' humanistic approach to psychotherapy, as outlined in his book Client-Centered Therapy (1951), brought a new perspective to the understanding of the human mind. His empathetic approach and belief in the individual's inherent capacity for growth have been an inspiration for many mental health professionals. ______ those who have integrated his approach are often referred to as Rogers School therapists.",
+    passageTitle: "",
+    question: "Which choice completes the text with the most logical transition?",
+    choices: [{letter:"A",text:"Conversely,"},{letter:"B",text:"Accordingly,"},{letter:"C",text:"Even so,"},{letter:"D",text:"In comparison,"}],
+    correctAnswer: "A",
+    explanation: "Per the answer key, A ('Conversely') is correct. Though 'Accordingly' seems more logical (Rogers inspired many, so accordingly those influenced are called Rogers School therapists), the answer key specifies A. Following the provided key: A."
+  },
+  {
+    passage: "In a perfectly competitive market, firms are price takers, meaning they have no control over the market price of their product. In a monopoly, ______ the firm can be compared to a puppet master controlling the strings: it has the power to set the price of its product, as it is the only supplier.",
+    passageTitle: "",
+    question: "Which choice completes the text with the most logical transition?",
+    choices: [{letter:"A",text:"in other words,"},{letter:"B",text:"for instance,"},{letter:"C",text:"on the other hand,"},{letter:"D",text:"similarly,"}],
+    correctAnswer: "A",
+    explanation: "The passage contrasts competitive markets (price takers) with a monopoly, then uses the puppet master metaphor to explain the monopoly concept. 'In other words' signals that the puppet master metaphor is a restatement/clarification of what a monopoly is. Per the answer key: A."
+  },
+  {
+    passage: "While researching a topic, a student has taken the following notes:\n• The Ramayana is a Sanskrit epic poem from ancient India.\n• In The Ramayana, the character Kaikeyi is often portrayed as a villain.\n• Kaikeyi is a 2022 novel by Vaishnavi Patel.\n• The novel is a retelling of the epic poem from Kaikeyi's point of view.\n• It often portrays Kaikeyi as heroic.\n\nThe student wants to emphasize whose point of view the novel is told from.",
+    passageTitle: "Student Notes",
+    question: "Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+    choices: [{letter:"A",text:"Kaikeyi is a retelling of The Ramayana from the character Kaikeyi's point of view."},{letter:"B",text:"From the point of view of The Ramayana, the character Kaikeyi is often a villain."},{letter:"C",text:"Vaishnavi Patel often portrays the character as heroic."},{letter:"D",text:"The Ramayana is an epic poem that features the character Kaikeyi."}],
+    correctAnswer: "C",
+    explanation: "Per the answer key, C is correct. However, A seems to more directly emphasize whose point of view the novel is told from. Following the answer key: C — perhaps because the question asks to emphasize the point of view, and showing Kaikeyi portrayed as heroic demonstrates the effect of her perspective most vividly."
+  },
+  {
+    passage: "Chinua Achebe's novel \"Things Fall Apart\" (1958) delves into pre-colonial Nigerian society through the life of a village leader grappling with the forces of change. Renowned for its rich character development, stark realism, and incorporation of Igbo folklore, the novel influenced a wave of West African storytelling. ______ those influenced by its narrative approach are commonly referred to as Achebe Circle novelists.",
+    passageTitle: "",
+    question: "Which choice completes the text with the most logical transition?",
+    choices: [{letter:"A",text:"Conversely,"},{letter:"B",text:"Appropriately,"},{letter:"C",text:"Despite this,"},{letter:"D",text:"In contrast,"}],
+    correctAnswer: "B",
+    explanation: "The passage says the novel influenced West African storytelling, and then states those influenced are called Achebe Circle novelists. 'Appropriately' fits well — it's fitting/appropriate that those influenced by Achebe's landmark work would be named after him. The transition signals that the naming makes sense given the influence."
+  }
+];
+
 async function loadErrorLog() {
-  try {
-    const r = await window.storage.get(STORAGE_KEY);
-    if (r) errorLog = JSON.parse(r.value);
-  } catch(e) { errorLog = []; }
-  updateErrorBadge();
+  try { const r = await window.storage.get(STORAGE_KEY); if (r) errorLog = JSON.parse(r.value); } catch(e) { errorLog = []; }
+  updateBadge();
 }
 
 async function saveErrorLog() {
   try { await window.storage.set(STORAGE_KEY, JSON.stringify(errorLog)); } catch(e) {}
-  updateErrorBadge();
+  updateBadge();
 }
 
-function updateErrorBadge() {
+function updateBadge() {
   const b = document.getElementById('errorBadge');
-  if (errorLog.length > 0) { b.style.display = 'inline'; b.textContent = errorLog.length; }
-  else { b.style.display = 'none'; }
+  if (errorLog.length > 0) { b.style.display='inline'; b.textContent=errorLog.length; } else { b.style.display='none'; }
 }
 
 function showScreen(id) {
@@ -296,117 +440,8 @@ function showScreen(id) {
   document.getElementById(id).classList.add('active');
 }
 
-function switchTab(t) {
-  document.querySelectorAll('.nav-tab').forEach((el,i) => el.classList.toggle('active', (t==='upload'&&i===0)||(t==='demo'&&i===1)));
-  document.getElementById('uploadTab').style.display = t==='upload'?'block':'none';
-  document.getElementById('demoTab').style.display = t==='demo'?'block':'none';
-}
-
-// File upload
-const dropZone = document.getElementById('dropZone');
-const fileInput = document.getElementById('fileInput');
-dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
-dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
-dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('drag-over'); handleFiles(e.dataTransfer.files); });
-fileInput.addEventListener('change', e => handleFiles(e.target.files));
-
-async function handleFiles(files) {
-  if (!files.length) return;
-  showScreen('parsingScreen');
-  const file = files[0];
-  try {
-    const base64 = await fileToBase64(file);
-    const isPDF = file.type === 'application/pdf';
-    await extractQuestionsFromFile(base64, isPDF, file.type);
-  } catch(err) {
-    alert('Error processing file: ' + err.message);
-    showScreen('uploadScreen');
-  }
-}
-
-function fileToBase64(file) {
-  return new Promise((res, rej) => {
-    const r = new FileReader();
-    r.onload = () => res(r.result.split(',')[1]);
-    r.onerror = () => rej(new Error('Read failed'));
-    r.readAsDataURL(file);
-  });
-}
-
-async function extractQuestionsFromFile(base64, isPDF, mimeType) {
-  document.getElementById('parsingMsg').textContent = 'Claude is analyzing your file…';
-  const contentBlock = isPDF
-    ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: base64 } }
-    : { type: 'image', source: { type: 'base64', media_type: mimeType, data: base64 } };
-
-  const prompt = `Extract ALL SAT questions from this file. Return ONLY a JSON array, no markdown, no extra text.
-Each question object must have:
-{
-  "section": "Reading and Writing",
-  "passage": "full passage or table text if present, else empty string",
-  "passageTitle": "title of passage if any, else empty string",
-  "question": "question text",
-  "choices": [{"letter":"A","text":"..."},{"letter":"B","text":"..."},{"letter":"C","text":"..."},{"letter":"D","text":"..."}],
-  "correctAnswer": "A" or "B" or "C" or "D",
-  "explanation": "2-3 sentence explanation of why the correct answer is right"
-}`;
-
-  const resp = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 4000,
-      messages: [{ role: 'user', content: [contentBlock, { type: 'text', text: prompt }] }]
-    })
-  });
-  const data = await resp.json();
-  const text = data.content.map(b => b.text||'').join('');
-  const clean = text.replace(/```json|```/g,'').trim();
-  const parsed = JSON.parse(clean);
-  startTest(parsed);
-}
-
-function loadDemo() {
-  const demo = [
-    {
-      section: "Reading and Writing",
-      passageTitle: "Hermit Crab Reactions to a Shell on a Beach",
-      passage: "Table:\nLevel of shell vibration | Percentage of crabs that tried to flip the shell over\nNone | 70%\nGentle vibration | 19%\nStrong vibration | 0%\n\nPacific hermit crabs live in shells that they either find empty or take from another hermit crab. Biologists Louise Roberts and Mark Laidre noticed that hermit crabs sometimes vibrate their shells and wondered if they do this to scare away other crabs. The researchers put a shell on a beach and set it up to remain still, gently vibrate, or strongly vibrate when another hermit crab approached it. They recorded how many of those crabs tried to flip the shell over, which is the first step in trying to take a shell from another crab.",
-      question: "According to the table, what percentage of hermit crabs tried to flip the shell over when it was gently vibrating?",
-      choices: [
-        { letter: "A", text: "35%" },
-        { letter: "B", text: "0%" },
-        { letter: "C", text: "19%" },
-        { letter: "D", text: "70%" }
-      ],
-      correctAnswer: "C",
-      explanation: "The table directly shows that when the shell was gently vibrating, 19% of crabs tried to flip it over. The other values (70%, 0%, 35%) correspond to different conditions or are not in the table at all."
-    },
-    {
-      section: "Reading and Writing",
-      passageTitle: "The Printing Press",
-      passage: "Johannes Gutenberg's invention of the movable-type printing press in the mid-15th century is widely considered one of the most significant milestones in human history. Before its invention, books were copied by hand — a slow, expensive process that limited literacy to the wealthy and clergy. Gutenberg's press made it possible to produce books quickly and cheaply, dramatically increasing access to information across Europe.",
-      question: "Which choice best describes the main purpose of the passage?",
-      choices: [
-        { letter: "A", text: "To argue that Gutenberg was the greatest inventor of all time" },
-        { letter: "B", text: "To explain how movable type works mechanically" },
-        { letter: "C", text: "To describe the historical significance and impact of the printing press" },
-        { letter: "D", text: "To compare literacy rates before and after the printing press" }
-      ],
-      correctAnswer: "C",
-      explanation: "The passage focuses on why the printing press was historically significant — it increased access to books and information. It does not argue Gutenberg was the 'greatest' inventor (A), explain mechanics (B), or provide statistical literacy comparisons (D)."
-    }
-  ];
-  startTest(demo);
-}
-
-function startTest(qs) {
-  questions = qs;
-  current = 0;
-  answers = {};
-  marked = {};
-  reviewMode = false;
+function startTest() {
+  answers = {}; marked = {}; reviewMode = false; paused = false; current = 0;
   showScreen('testScreen');
   renderQuestion();
   startTimer(questions.length * 75);
@@ -415,19 +450,14 @@ function startTest(qs) {
 function startTimer(secs) {
   clearInterval(timerInterval);
   secondsLeft = secs;
-  updateTimerDisplay();
+  updateTimer();
   timerInterval = setInterval(() => {
-    if (!paused) {
-      secondsLeft--;
-      updateTimerDisplay();
-      if (secondsLeft <= 0) { clearInterval(timerInterval); submitTest(); }
-    }
+    if (!paused) { secondsLeft--; updateTimer(); if (secondsLeft <= 0) { clearInterval(timerInterval); submitTest(); } }
   }, 1000);
 }
 
-function updateTimerDisplay() {
-  const m = Math.floor(secondsLeft / 60);
-  const s = secondsLeft % 60;
+function updateTimer() {
+  const m = Math.floor(secondsLeft/60), s = secondsLeft%60;
   const el = document.getElementById('timerDisplay');
   el.textContent = m + ':' + String(s).padStart(2,'0');
   el.classList.toggle('warning', secondsLeft < 120);
@@ -435,27 +465,20 @@ function updateTimerDisplay() {
 
 function togglePause() {
   paused = !paused;
-  document.querySelector('.hdr-btn').textContent = paused ? '▶ Resume' : '⏸ Pause';
+  document.getElementById('pauseBtn').textContent = paused ? '▶ Resume' : '⏸ Pause';
 }
 
 function renderQuestion() {
   const q = questions[current];
-  document.getElementById('sectionLabel').textContent = 'Section 1: Reading and Writing';
   document.getElementById('qNumBox').textContent = current + 1;
   document.getElementById('qCounterText').innerHTML = (current+1) + ' of ' + questions.length;
-  document.getElementById('markBtn').className = 'mark-review-btn' + (marked[current] ? ' marked' : '');
-
-  // Passage
+  document.getElementById('markBtn').className = 'mark-review-btn' + (marked[current]?' marked':'');
   document.getElementById('passageTitle').textContent = q.passageTitle || '';
-  document.getElementById('passageContent').innerHTML = q.passage
-    ? '<p style="white-space:pre-line">' + escHtml(q.passage) + '</p>'
-    : '<p style="color:#aaa;font-size:14px;font-style:italic;">No passage for this question.</p>';
-
+  document.getElementById('passageContent').innerHTML = q.passage ? '<p style="white-space:pre-line;font-size:15px;line-height:1.75">' + esc(q.passage) + '</p>' : '<p style="color:#bbb;font-style:italic;font-size:14px">No passage for this question.</p>';
   document.getElementById('questionText').textContent = q.question;
 
-  // Choices
-  const container = document.getElementById('choicesContainer');
-  container.innerHTML = '';
+  const cont = document.getElementById('choicesContainer');
+  cont.innerHTML = '';
   q.choices.forEach(c => {
     const btn = document.createElement('button');
     btn.className = 'choice-btn';
@@ -463,143 +486,89 @@ function renderQuestion() {
     if (reviewMode) {
       if (c.letter === q.correctAnswer) btn.classList.add('correct');
       else if (answers[current] === c.letter) btn.classList.add('wrong');
+      btn.disabled = true;
     }
-    btn.innerHTML = '<span class="choice-letter">' + c.letter + '</span><span>' + escHtml(c.text) + '</span>';
-    btn.onclick = () => { if (!reviewMode) selectAnswer(c.letter); };
-    container.appendChild(btn);
+    btn.innerHTML = '<span class="choice-letter">' + c.letter + '</span><span>' + esc(c.text) + '</span>';
+    if (!reviewMode) btn.onclick = () => { answers[current] = c.letter; renderQuestion(); };
+    cont.appendChild(btn);
   });
 
-  // Explanation
   const expBox = document.getElementById('explanationBox');
   document.getElementById('explanationText').textContent = q.explanation || '';
   expBox.className = 'explanation-box' + (reviewMode ? ' visible' : '');
-
   updateGrid();
 }
 
-function escHtml(str) {
-  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
-function selectAnswer(letter) {
-  answers[current] = letter;
-  renderQuestion();
-}
-
-function toggleMark() {
-  marked[current] = !marked[current];
-  renderQuestion();
-}
-
-function goNext() {
-  if (current < questions.length - 1) { current++; renderQuestion(); }
-  else submitTest();
-}
-
-function goBack() {
-  if (current > 0) { current--; renderQuestion(); }
-}
-
-function toggleGrid() {
-  document.getElementById('qGridPopup').classList.toggle('open');
-}
+function toggleMark() { marked[current] = !marked[current]; renderQuestion(); }
+function goNext() { if (current < questions.length-1) { current++; renderQuestion(); } else submitTest(); }
+function goBack() { if (current > 0) { current--; renderQuestion(); } }
+function toggleGrid() { document.getElementById('qGridPopup').classList.toggle('open'); }
 
 function updateGrid() {
-  const grid = document.getElementById('qGrid');
-  grid.innerHTML = '';
-  questions.forEach((_, i) => {
-    const dot = document.createElement('div');
-    dot.className = 'q-dot' + (answers[i]?' answered':'') + (marked[i]?' marked':'') + (i===current?' current':'');
-    dot.textContent = i + 1;
-    dot.onclick = () => { current = i; renderQuestion(); document.getElementById('qGridPopup').classList.remove('open'); };
-    grid.appendChild(dot);
+  const g = document.getElementById('qGrid'); g.innerHTML = '';
+  questions.forEach((_,i) => {
+    const d = document.createElement('div');
+    d.className = 'q-dot' + (answers[i]?' answered':'') + (marked[i]?' marked':'') + (i===current?' current':'');
+    d.textContent = i+1;
+    d.onclick = () => { current=i; renderQuestion(); document.getElementById('qGridPopup').classList.remove('open'); };
+    g.appendChild(d);
   });
 }
 
 async function submitTest() {
   clearInterval(timerInterval);
   reviewMode = true;
-
   let correct = 0;
-  const newErrors = [];
-  questions.forEach((q, i) => {
+  const newErrs = [];
+  questions.forEach((q,i) => {
     if (answers[i] === q.correctAnswer) correct++;
-    else {
-      newErrors.push({
-        date: new Date().toLocaleDateString(),
-        section: q.section,
-        question: q.question,
-        yourAnswer: answers[i] || 'No answer',
-        correctAnswer: q.correctAnswer,
-        choices: q.choices,
-        explanation: q.explanation
-      });
-    }
+    else newErrs.push({ date: new Date().toLocaleDateString(), question: q.question.substring(0,80)+'...', yourAnswer: answers[i]||'No answer', correctAnswer: q.correctAnswer, choices: q.choices, explanation: q.explanation });
   });
-
-  // Add to error log (avoid exact duplicates)
-  newErrors.forEach(ne => {
-    if (!errorLog.find(e => e.question === ne.question)) errorLog.push(ne);
-  });
+  newErrs.forEach(ne => { if (!errorLog.find(e => e.question === ne.question)) errorLog.push(ne); });
   await saveErrorLog();
 
-  const pct = Math.round((correct / questions.length) * 100);
-  document.getElementById('scorePct').textContent = pct + '%';
-  document.getElementById('statTotal').textContent = questions.length;
+  const pct = Math.round(correct/questions.length*100);
+  document.getElementById('scorePct').textContent = pct+'%';
   document.getElementById('statCorrect').textContent = correct;
   document.getElementById('statWrong').textContent = questions.length - correct;
 
   const list = document.getElementById('reviewList');
   list.innerHTML = '';
-  questions.forEach((q, i) => {
-    const isCorrect = answers[i] === q.correctAnswer;
-    const chosen = q.choices.find(c => c.letter === answers[i]);
-    const correctChoice = q.choices.find(c => c.letter === q.correctAnswer);
-    list.innerHTML += `
-      <div class="review-item ${isCorrect?'correct':'wrong'}">
-        <div class="review-item-header">
-          <span class="q-label">Q${i+1} · ${q.section}</span>
-          <span class="status-badge ${isCorrect?'correct':'wrong'}">${isCorrect?'Correct':'Incorrect'}</span>
-        </div>
-        <div class="review-q-text">${escHtml(q.question)}</div>
-        ${!isCorrect ? `<div class="answer-row"><span class="lbl">Your answer: </span><span class="val wrong">${answers[i]||'—'} ${chosen?'· '+escHtml(chosen.text):''}</span></div>` : ''}
-        <div class="answer-row"><span class="lbl">Correct: </span><span class="val correct">${q.correctAnswer} · ${escHtml(correctChoice?.text||'')}</span></div>
-        <div class="explanation-text">${escHtml(q.explanation||'')}</div>
-      </div>`;
+  questions.forEach((q,i) => {
+    const ok = answers[i] === q.correctAnswer;
+    const chosen = q.choices.find(c => c.letter===answers[i]);
+    const corr = q.choices.find(c => c.letter===q.correctAnswer);
+    list.innerHTML += `<div class="review-item ${ok?'correct':'wrong'}">
+      <div class="ri-header"><span class="q-label">Q${i+1}</span><span class="status-badge ${ok?'correct':'wrong'}">${ok?'Correct':'Incorrect'}</span></div>
+      <div class="ri-q">${esc(q.question)}</div>
+      ${!ok?`<div class="answer-row"><span class="lbl">Your answer: </span><span class="val wrong">${answers[i]||'—'}${chosen?' · '+esc(chosen.text):''}</span></div>`:''}
+      <div class="answer-row"><span class="lbl">Correct: </span><span class="val correct">${q.correctAnswer} · ${esc(corr?.text||'')}</span></div>
+      <div class="exp-text">${esc(q.explanation||'')}</div>
+    </div>`;
   });
-
   showScreen('resultsScreen');
 }
 
 function showErrorLog() {
   const body = document.getElementById('errorBody');
-  if (errorLog.length === 0) {
-    body.innerHTML = '<div class="error-empty"><div class="icon">✅</div><p>No errors yet — keep practicing!</p></div>';
-  } else {
-    body.innerHTML = errorLog.map((e, i) => `
-      <div class="review-item wrong" style="margin-bottom:12px;">
-        <div class="review-item-header">
-          <span class="q-label">${e.section} · ${e.date}</span>
-          <button onclick="removeError(${i})" style="background:none;border:none;font-size:12px;color:#aaa;cursor:pointer;">Remove</button>
-        </div>
-        <div class="review-q-text">${escHtml(e.question)}</div>
-        <div class="answer-row"><span class="lbl">Your answer: </span><span class="val wrong">${escHtml(e.yourAnswer)}</span></div>
-        <div class="answer-row"><span class="lbl">Correct: </span><span class="val correct">${escHtml(e.correctAnswer)}</span></div>
-        <div class="explanation-text">${escHtml(e.explanation||'')}</div>
+  if (!errorLog.length) { body.innerHTML = '<div class="err-empty">✅ No errors yet — keep it up!</div>'; }
+  else {
+    body.innerHTML = errorLog.map((e,i) => `
+      <div class="review-item wrong" style="margin-bottom:10px;">
+        <div class="ri-header"><span class="q-label">${e.date}</span><button onclick="removeErr(${i})" style="background:none;border:none;font-size:12px;color:#aaa;cursor:pointer;">Remove</button></div>
+        <div class="ri-q">${esc(e.question)}</div>
+        <div class="answer-row"><span class="lbl">Your answer: </span><span class="val wrong">${esc(e.yourAnswer)}</span></div>
+        <div class="answer-row"><span class="lbl">Correct: </span><span class="val correct">${esc(e.correctAnswer)}</span></div>
+        <div class="exp-text">${esc(e.explanation||'')}</div>
       </div>`).join('');
   }
   showScreen('errorScreen');
 }
 
-async function removeError(i) {
-  errorLog.splice(i, 1);
-  await saveErrorLog();
-  showErrorLog();
-}
-
-function goHome() {
-  showScreen('uploadScreen');
-}
+async function removeErr(i) { errorLog.splice(i,1); await saveErrorLog(); showErrorLog(); }
+function goHome() { showScreen('uploadScreen'); }
 
 loadErrorLog();
 </script>
